@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample Protected Website</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body class="center">
+<main class="panel narrow">
+  <h1>{% if page == 'home' %}Sample <span>Website</span>{% else %}Protected <span>Page</span>{% endif %}</h1>
+  {% if page == 'home' %}
+    <p>Every request to this site is monitored. Abusive client IPs are temporarily blocked.</p>
+  {% else %}
+    <p>You can read this because your IP address is not currently blocked.</p>
+  {% endif %}
+  <p class="muted">Your IP as seen by the server: <code>{{ ip }}</code></p>
+  <p><a href="{{ url_for('home') }}">Home</a> · <a href="{{ url_for('protected') }}">Protected page</a> ·
+     <a href="{{ url_for('health') }}">Health</a> · <a href="{{ url_for('dashboard') }}">Admin dashboard</a></p>
+</main>
+</body></html>

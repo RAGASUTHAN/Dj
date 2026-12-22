@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>DDoS Guard Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body>
+<header>
+  <h1>DDoS <span>Guard</span></h1>
+  <div class="row">
+    <span id="connection" class="badge">connecting</span>
+    <a href="{{ url_for('home') }}" target="_blank" rel="noopener">Open website</a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">Log out</button></form>
+  </div>
+</header>
+<main>
+  <section class="cards">
+    <div class="card"><small>Total requests</small><b id="total">–</b></div>
+    <div class="card"><small>Normal</small><b id="normal">–</b></div>
+    <div class="card"><small>Suspicious</small><b id="suspicious">–</b></div>
+    <div class="card"><small>Malicious / blocked</small><b id="malicious">–</b></div>
+    <div class="card"><small>Blocked IPs</small><b id="blocked_count">–</b></div>
+    <div class="card"><small>Requests / sec (5s avg)</small><b id="rps">–</b></div>
+  </section>
+
+  <section class="panel">
+    <h2>Traffic, last 60 seconds</h2>
+    <div class="chart"><canvas id="trafficChart"></canvas></div>
+  </section>
+
+  <section class="panel">
+    <h2>Controls</h2>
+    <div class="row">
+      <button id="simStart">Start test simulation</button>
+      <button id="simStop" class="ghost">Stop test simulation</button>
+      <button id="clearExpired" class="ghost">Clear expired blocks</button>
+      <span id="simState" class="muted"></span>
+    </div>
+    <form id="blockForm" class="row">
+      <input id="blockIp" placeholder="IP address, e.g. 127.0.0.50" required maxlength="45">
+      <input id="blockSeconds" type="number" min="1" max="86400" value="{{ cfg.BLOCK_SECONDS }}" aria-label="Duration in seconds">
+      <input id="blockReason" placeholder="Reason (optional)" maxlength="200">
+      <button>Block IP</button>
+    </form>
+    <p id="message" role="status"></p>
+    <p class="muted">Policy: {{ cfg.WINDOW_SECONDS }}s windows · warm-up {{ cfg.MIN_HISTORY_WINDOWS }} windows · minimum {{ cfg.MIN_REQUESTS }} requests ·
+      auto-block when {{ cfg.BLOCK_MIN_TRIGGERS }}/3 detectors agree in {{ cfg.BLOCK_CONFIRM_WINDOWS }} consecutive windows · block {{ cfg.BLOCK_SECONDS }}s</p>
+  </section>
+
+  <section class="panel"><h2>Suspicious IPs (last 15 minutes, latest detection)</h2><div class="scroll"><table>
+    <thead><tr><th>Time</th><th>IP</th><th>Risk</th><th>Z</th><th>EWMA</th><th>IQR</th><th>Window count</th><th>Detection reasons</th><th></th></tr></thead>
+    <tbody id="suspiciousRows"></tbody></table></div></section>
+
+  <section class="panel"><h2>Blocked IPs</h2><div class="scroll"><table>
+    <thead><tr><th>IP</th><th>Status</th><th>Source</th><th>Blocked at</th><th>Expires at</th><th>Remaining</th><th>Reason</th><th></th></tr></thead>
+    <tbody id="blockedRows"></tbody></table></div></section>
+
+  <section class="panel"><h2>Simulator clients (responses received)</h2><div class="scroll"><table>
+    <thead><tr><th>Client</th><th>IP</th><th>Sent</th><th>200 OK</th><th>403 blocked</th><th>429 limited</th><th>Errors</th></tr></thead>
+    <tbody id="simRows"></tbody></table></div></section>
+
+  <section class="panel"><h2>IP statistics</h2><div class="scroll"><table>
+    <thead><tr><th>IP</th><th>Total</th><th>Normal</th><th>Suspicious</th><th>Malicious</th><th>Last seen</th></tr></thead>
+    <tbody id="clientRows"></tbody></table></div></section>
+
+  <section class="panel"><h2>Mitigation events</h2><div class="scroll"><table>
+    <thead><tr><th>Time</th><th>IP</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody id="eventRows"></tbody></table></div></section>
+</main>
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body></html>
